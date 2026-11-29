@@ -1,0 +1,164 @@
+---
+kind: Cluster
+name: talos
+kubernetes:
+  version: v1.37.1
+  manifests:
+    - name: cilium
+      mode: one-time
+      file: boostrap-yaml/cilium.yaml
+    - name: proxmox-ccm-secret
+      mode: one-time
+      file: boostrap-yaml/proxmox-ccm-secret.yaml
+    - name: proxmox-ccm-deployment
+      mode: one-time
+      file: boostrap-yaml/proxmox-ccm-deployment.yaml
+    - name: talos-ccm-deployment
+      mode: one-time
+      file: boostrap-yaml/talos-ccm-deployment.yaml
+    - name: doppler-namespace
+      mode: one-time
+      file: boostrap-yaml/doppler-namspace.yaml
+    - name: doppler-secret
+      mode: one-time
+      file: boostrap-yaml/doppler-secret.yaml
+talos:
+  version: v1.14.6 # v-prefix mandatory for omnictl validate
+features:
+  diskEncryption: false # PVE VMs have no vTPM by default
+  enableWorkloadProxy: false
+  backupConfiguration:
+systemExtensions:
+  - siderolabs/qemu-guest-agent # clean PVE ACPI shutdown/restart
+  - siderolabs/iscsi-tools # required by proxmox-csi-plugin
+  - siderolabs/util-linux-tools
+patches:
+  - name: external-ccm
+    inline:
+      apiVersion: v1alpha1
+      kind: KubeletConfig
+      extraArgs:
+        cloud-provider: external
+        rotate-server-certificates: "true"
+---
+kind: ControlPlane
+machines:
+  - 1ac4a416-85e5-407e-9a32-6f14bd5e7516
+#  - e1a8be4a-060a-4c83-9fd0-3fd4b5a6e228
+#  - d67b3716-470e-40ea-baf4-81fcebf7b643
+patches:
+  - name: disable-default-cni-and-proxy
+    inline:
+      apiVersion: v1alpha1
+      kind: KubeFlannelCNIConfig
+      $patch: delete
+  - name: allow-api-acceess
+    inline:
+      version: v1alpha1
+      machine:
+        features:
+          kubernetesTalosAPIAccess:
+            enabled: true
+            allowedRoles:
+              - os:reader
+            allowedKubernetesNamespaces:
+              - kube-system
+      cluster:
+        externalCloudProvider:
+          enabled: true
+---
+kind: Machine
+name: 1ac4a416-85e5-407e-9a32-6f14bd5e7516
+install:
+  disk: /dev/sda
+patches:
+  - name: set-hostname
+    inline:
+      apiVersion: v1alpha1
+      kind: HostnameConfig
+      hostname: cp-1
+      auto: off
+#---
+#kind: Machine
+#name: e1a8be4a-060a-4c83-9fd0-3fd4b5a6e228
+#install:
+#  disk: /dev/sda
+#patches:
+#  - name: set-hostname
+#    inline:
+#      apiVersion: v1alpha1
+#      kind: HostnameConfig
+#      hostname: cp-2
+#      auto: off
+#---
+#kind: Machine
+#name: d67b3716-470e-40ea-baf4-81fcebf7b643
+#install:
+#  disk: /dev/sda
+#patches:
+#  - name: set-hostname
+#    inline:
+#      apiVersion: v1alpha1
+#      kind: HostnameConfig
+#      hostname: cp-3
+#      auto: off
+---
+kind: Workers
+name: workers
+patches:
+  - name: longhorn
+    inline:
+      apiVersion: v1alpha1
+      kind: UserVolumeConfig
+      name: longhorn
+      provisioning:
+        diskSelector:
+          match: disk.dev_path == "/dev/sdb"
+        minSize: 10GiB
+        grow: true
+      filesystem:
+        type: xfs
+machines:
+  - 4f3cf349-fb69-48c4-bbb0-13109cb82258
+#  - f584e5bc-a47a-4de2-8355-fc735b7274f3
+#  - 074c3133-fce3-4a73-a4e8-978772942363
+updateStrategy:
+  rolling:
+    maxParallelism: 1
+---
+kind: Machine
+name: 4f3cf349-fb69-48c4-bbb0-13109cb82258
+install:
+  disk: /dev/sda
+patches:
+  - name: set-hostname
+    inline:
+      apiVersion: v1alpha1
+      kind: HostnameConfig
+      hostname: wkr-1
+      auto: off
+
+#---
+#kind: Machine
+#name: f584e5bc-a47a-4de2-8355-fc735b7274f3
+#install:
+#  disk: /dev/sda
+#patches:
+#  - name: set-hostname
+#    inline:
+#      apiVersion: v1alpha1
+#      kind: HostnameConfig
+#      hostname: wkr-2
+#      auto: off
+#---
+#kind: Machine
+#name: 074c3133-fce3-4a73-a4e8-978772942363
+#install:
+#  disk: /dev/sda
+#patches:
+#  - name: set-hostname
+#    inline:
+#      apiVersion: v1alpha1
+#      kind: HostnameConfig
+#      hostname: wkr-3
+#      auto: off

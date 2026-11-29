@@ -1,0 +1,224 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  labels:
+    app.kubernetes.io/instance: proxmox-cloud-controller-manager
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: proxmox-cloud-controller-manager
+    app.kubernetes.io/version: v0.12.3
+    helm.sh/chart: proxmox-cloud-controller-manager-0.2.24
+  name: proxmox-cloud-controller-manager
+  namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    app.kubernetes.io/instance: proxmox-cloud-controller-manager
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: proxmox-cloud-controller-manager
+    app.kubernetes.io/version: v0.12.3
+    helm.sh/chart: proxmox-cloud-controller-manager-0.2.24
+  name: system:proxmox-cloud-controller-manager
+rules:
+  - apiGroups:
+      - coordination.k8s.io
+    resources:
+      - leases
+    verbs:
+      - get
+      - create
+      - update
+  - apiGroups:
+      - ""
+    resources:
+      - events
+    verbs:
+      - create
+      - patch
+      - update
+  - apiGroups:
+      - ""
+    resources:
+      - nodes
+    verbs:
+      - get
+      - list
+      - watch
+      - update
+      - patch
+      - delete
+  - apiGroups:
+      - ""
+    resources:
+      - nodes/status
+    verbs:
+      - patch
+  - apiGroups:
+      - ""
+    resources:
+      - serviceaccounts
+    verbs:
+      - create
+      - get
+  - apiGroups:
+      - ""
+    resources:
+      - serviceaccounts/token
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: system:proxmox-cloud-controller-manager:extension-apiserver-authentication-reader
+  namespace: kube-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: extension-apiserver-authentication-reader
+subjects:
+  - kind: ServiceAccount
+    name: proxmox-cloud-controller-manager
+    namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: system:proxmox-cloud-controller-manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:proxmox-cloud-controller-manager
+subjects:
+  - kind: ServiceAccount
+    name: proxmox-cloud-controller-manager
+    namespace: kube-system
+---
+apiVersion: v1
+data:
+  config.yaml: Y2x1c3RlcnM6Ci0gaW5zZWN1cmU6IHRydWUKICByZWdpb246IGhvbWVsYWIKICB0b2tlbl9pZF9maWxlOiAvcnVuL3NlY3JldHMvY2NtLWhvbWVsYWIvdG9rZW5faWQKICB0b2tlbl9zZWNyZXRfZmlsZTogL3J1bi9zZWNyZXRzL2NjbS1ob21lbGFiL3Rva2VuX3NlY3JldAogIHVybDogaHR0cHM6Ly8xOTIuMTY4LjMuMTE6ODAwNi9hcGkyL2pzb24KZmVhdHVyZXM6CiAgcHJvdmlkZXI6IGRlZmF1bHQ=
+kind: Secret
+metadata:
+  labels:
+    app.kubernetes.io/instance: proxmox-cloud-controller-manager
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: proxmox-cloud-controller-manager
+    app.kubernetes.io/version: v0.12.3
+    helm.sh/chart: proxmox-cloud-controller-manager-0.2.24
+  name: proxmox-cloud-controller-manager
+  namespace: kube-system
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: proxmox-cloud-controller-manager
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: proxmox-cloud-controller-manager
+    app.kubernetes.io/version: v0.12.3
+    helm.sh/chart: proxmox-cloud-controller-manager-0.2.24
+  name: proxmox-cloud-controller-manager
+  namespace: kube-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: proxmox-cloud-controller-manager
+      app.kubernetes.io/name: proxmox-cloud-controller-manager
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        checksum/config: 86fe42d568d761a20798cb2cc31b0f0eb19343a35d8752cf5d03953873fad057
+      labels:
+        app.kubernetes.io/instance: proxmox-cloud-controller-manager
+        app.kubernetes.io/name: proxmox-cloud-controller-manager
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: Exists
+      containers:
+        - args:
+            - --v=2
+            - --cloud-provider=proxmox
+            - --cloud-config=/etc/proxmox/config.yaml
+            - --controllers=cloud-node,cloud-node-lifecycle
+            - --leader-elect-resource-name=cloud-controller-manager-proxmox
+            - --use-service-account-credentials
+            - --secure-port=10258
+            - --authorization-always-allow-paths=/healthz,/livez,/readyz,/metrics
+          image: ghcr.io/sergelogvinov/proxmox-cloud-controller-manager@sha256:ffd2976399fb841de1b06a38304d5cfc4d54525832a232cb826b68551ef5091b
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+              scheme: HTTPS
+            initialDelaySeconds: 20
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: proxmox-cloud-controller-manager
+          ports:
+            - containerPort: 10258
+              name: metrics
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /etc/proxmox
+              name: cloud-config
+              readOnly: true
+            - mountPath: /run/secrets/ccm-homelab
+              name: ccm-homelab
+              readOnly: true
+      enableServiceLinks: false
+      initContainers: []
+      priorityClassName: system-cluster-critical
+      securityContext:
+        fsGroup: 10258
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 10258
+        runAsNonRoot: true
+        runAsUser: 10258
+      serviceAccountName: proxmox-cloud-controller-manager
+      tolerations:
+        - effect: NoSchedule
+          key: node-role.kubernetes.io/control-plane
+          operator: Exists
+        - effect: NoSchedule
+          key: node.cloudprovider.kubernetes.io/uninitialized
+          operator: Exists
+        - effect: NoSchedule
+          key: node-role.kubernetes.io/master
+          operator: Exists
+      topologySpreadConstraints:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/instance: proxmox-cloud-controller-manager
+              app.kubernetes.io/name: proxmox-cloud-controller-manager
+          maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+      volumes:
+        - name: cloud-config
+          secret:
+            defaultMode: 416
+            secretName: proxmox-cloud-controller-manager
+        - name: ccm-homelab
+          secret:
+            secretName: ccm-homelab

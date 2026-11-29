@@ -1,4 +1,3 @@
 gitops/**/charts
 
-secrets/*
-omni/cluster/boostrap-yaml/proxmox-ccm-secret.yaml
+omni/cluster/bootstrap-yaml/*-secret.yaml

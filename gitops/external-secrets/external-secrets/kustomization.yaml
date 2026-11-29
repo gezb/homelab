@@ -1,17 +1,20 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
 resources:
   - resources/namespace.yaml
   - resources/secretstore.yaml
-
 helmCharts:
   - name: external-secrets
     repo: https://charts.external-secrets.io
-    version: 2.1.0
+    version: 2.15.0
     releaseName: external-secrets
     namespace: external-secrets
-#    apiVersions:
-#    - monitoring.coreos.com/v1
+    #    apiVersions:
+    #    - monitoring.coreos.com/v1
     valuesFile: values.yaml
     includeCRDs: true
+images:
+  - name: ghcr.io/external-secrets/external-secrets
+    newName: ghcr.io/external-secrets/external-secrets
+    newTag: v2.15.0
+    digest: sha256:6888f243e5f8f7592c6d7fae2a5547c9e33531441b47b53807b9093b25a00e31

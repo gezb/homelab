@@ -1,10 +1,14 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
 helmCharts:
   - name: talos-cloud-controller-manager
-    repo:  oci://ghcr.io/siderolabs/charts
+    repo: oci://ghcr.io/siderolabs/charts
     version: 0.5.8
     releaseName: talos-cloud-controller-manager
     namespace: kube-system
     valuesFile: values.yaml
+images:
+  - name: ghcr.io/siderolabs/talos-cloud-controller-manager
+    newName: ghcr.io/siderolabs/talos-cloud-controller-manager
+    newTag: v1.14.0
+    digest: sha256:f69f174774693a08829aa6d649346ce6b2c74c1ae3640d7ae3c793afb27b4fa0

@@ -231,7 +231,7 @@ configs:
     kustomize.buildOptions: "--enable-helm"
 
     # Dex configuration
-    # dex.config: |
+    # dex.Wconfig: |
     #   connectors:
     #     # GitHub example
     #     - type: github
@@ -454,6 +454,10 @@ configs:
     # You can customize parameters by adding parameters here.
     # (e.g.)
     # otlp.address: ''
+
+    # Tells Argo CD to serve plain HTTP internally so the Tailscale proxy 
+    # doesn't fail on Argo CD's self-signed HTTPS backend
+    server.insecure: true
 
   # Argo CD RBAC policy configuration
   ## Ref: https://github.com/argoproj/argo-cd/blob/master/docs/operator-manual/rbac.md

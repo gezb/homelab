@@ -924,7 +924,8 @@ tmpVolume: {}
 # The devices are a comma-separated list and support '+' as a wildcard, e.g.
 # "net0,eth+" matches "net0" and any device starting with "eth". A device can be
 # excluded with "!", e.g. "net0,eth+,!eth0".
-devices: ""
+devices: "{en+,eth+}"
+
 # -- Forces the auto-detection of devices, even if specific devices are explicitly listed
 forceDeviceDetection: false
 # -- Chains to ignore when installing feeder rules.

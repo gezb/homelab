@@ -1,0 +1,41 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - resources/namespace.yaml
+helmCharts:
+  - name: kube-prometheus-stack
+    repo: https://prometheus-community.github.io/helm-charts
+    version: 94.6.0
+    releaseName: kube-prometheus-stack
+    namespace: monitoring
+    valuesFile: values.yaml
+    includeCRDs: true
+images:
+  - name: quay.io/prometheus/node-exporter
+    newName: quay.io/prometheus/node-exporter
+    newTag: v1.13.1-distroless
+    digest: sha256:dbc46b5381ae47c5634a6ad16d7b4862191979b0ba4f4cfbdee85e5aa2fcd1e3
+  - name: registry.k8s.io/kube-state-metrics/kube-state-metrics
+    newName: registry.k8s.io/kube-state-metrics/kube-state-metrics
+    newTag: v2.20.0
+    digest: sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b
+  - name: quay.io/prometheus-operator/prometheus-operator
+    newName: quay.io/prometheus-operator/prometheus-operator
+    newTag: v0.95.2
+    digest: sha256:7986c2afa118c9dea07d01c5e1a29555824582e92f6ee8607591d1a7178acf29
+  - name: quay.io/kiwigrid/k8s-sidecar
+    newName: quay.io/kiwigrid/k8s-sidecar
+    newTag: 2.14.3
+    digest: sha256:52d311dcedd587421a236c4d6c621f05614c40a51386e955e0699dca97ec0880
+  - name: docker.io/grafana/grafana
+    newName: docker.io/grafana/grafana
+    newTag: 13.4.0-distroless
+    digest: sha256:c8375d4bd9cdcf5c1fb69c501ed108a775df732778a7e1926f8570ab2b64b88c
+  - name: docker.io/library/busybox
+    newName: docker.io/library/busybox
+    newTag: 1.38.0
+    digest: sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+  - name: ghcr.io/jkroepke/kube-webhook-certgen
+    newName: ghcr.io/jkroepke/kube-webhook-certgen
+    newTag: 1.7.4
+    digest: sha256:7a62bba56a7cef38c78ed5eaf62f7feaef5a50460fe5517d120cd402d62fee9c

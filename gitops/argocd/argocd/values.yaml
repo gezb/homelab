@@ -44,7 +44,7 @@ crds:
 global:
   # -- Default domain used by all components
   ## Used for ingresses, certificates, SSO, notifications, etc.
-  domain: argocd.gezb.co.uk
+  domain: argocd.mole-carp.ts.net
 
   # -- Runtime class name for all components
   runtimeClassName: ""
@@ -2748,7 +2748,7 @@ server:
   # Argo CD server ingress configuration
   ingress:
     # -- Enable an ingress resource for the Argo CD server
-    enabled: false
+    enabled: true
     # -- Specific implementation for ingress controller. One of `generic`, `aws` or `gke`
     ## Additional configuration might be required in related configuration sections
     controller: generic
@@ -2761,7 +2761,7 @@ server:
       # nginx.ingress.kubernetes.io/ssl-passthrough: "true"
 
     # -- Defines which ingress controller will implement the resource
-    ingressClassName: ""
+    ingressClassName: tailscale
 
     # -- Argo CD server hostname
     # @default -- `""` (defaults to global.domain)

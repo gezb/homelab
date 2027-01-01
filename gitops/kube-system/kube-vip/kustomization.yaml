@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+helmCharts:
+  - name: kube-vip
+    repo: https://kube-vip.github.io/helm-charts
+    version: 0.11.2
+    releaseName: kube-vip
+    namespace: kube-system
+    #apiVersions:
+    #- monitoring.coreos.com/v1
+    valuesFile: values.yaml
+    includeCRDs: true
+images:
+  - name: ghcr.io/kube-vip/kube-vip
+    newName: ghcr.io/kube-vip/kube-vip
+    newTag: v1.2.4
+    digest: sha256:dde4c0669d9058c74c69c0bc2f0122e26900e1e4b913c03577cb6e4e28083079

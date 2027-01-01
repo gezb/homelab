@@ -69,12 +69,12 @@ k8sServiceHostRef:
   # -- (string) Key in the ConfigMap containing the Kubernetes service endpoint
   key:
 # -- (string) Kubernetes service host - use "auto" for automatic lookup from the cluster-info ConfigMap
-k8sServiceHost: localhost
+k8sServiceHost: ""
 # @schema
 # type: [string, integer]
 # @schema
 # -- (string) Kubernetes service port
-k8sServicePort: 7445
+k8sServicePort: ""
 # @schema
 # type: [null, string]
 # @schema
@@ -367,6 +367,8 @@ securityContext:
       - NET_RAW
       # Used since cilium monitor uses mmap
       - IPC_LOCK
+      # Used in iptables. Consider removing once we are iptables-free
+      - SYS_MODULE
       # Needed to switch network namespaces (used for health endpoint, socket-LB).
       # We need it for now but might not need it for >= 5.11 specially
       # for the 'SYS_RESOURCE'.
@@ -387,6 +389,8 @@ securityContext:
       - SETGID
       # Allow to execute program that changes UID (e.g. required for package installation)
       - SETUID
+      # Allow to read dmesg and get kernel pointers when kptr_restrict=1
+      - SYSLOG
     # -- Capabilities for the `mount-cgroup` init container
     mountCgroup:
       # Only used for 'mount' cgroup
@@ -409,6 +413,8 @@ securityContext:
       # will need the same capabilities.
       # Used since cilium modifies routing tables, etc...
       - NET_ADMIN
+      # Used in iptables. Consider removing once we are iptables-free
+      - SYS_MODULE
       # We need it for now but might not need it for >= 5.11 specially
       # for the 'SYS_RESOURCE'.
       # In >= 5.8 there's already BPF and PERMON capabilities
@@ -1202,8 +1208,8 @@ encryption:
       repository: "quay.io/cilium/ztunnel"
       tag: "v1.0.0"
       pullPolicy: "IfNotPresent"
-      digest: "sha256:884de5adde400e39f58e36c7a729f7690466ca4a8eb4c2a8daa9c1c025115b24"
-      useDigest: true
+      digest:
+      useDigest: false
     # -- CA server address for certificate requests.
     caAddress: "https://localhost:15012"
     # -- TCP port for the health API.
@@ -1399,8 +1405,8 @@ certgen:
     override: ~
     repository: "quay.io/cilium/certgen"
     tag: "v0.4.13"
-    digest: "sha256:f0c16ea8abe251d448a7fd04bdd93fe0f85fb1c3a456a455e05f7bb107dc2ff1"
-    useDigest: true
+    digest:
+    useDigest: false
     pullPolicy: "IfNotPresent"
   # @schema
   # type: [null, integer]
@@ -1763,7 +1769,7 @@ hubble:
       repository: "quay.io/cilium/hubble-relay"
       tag: "v1.20.4"
       # hubble-relay-digest
-      digest: ""
+      digest:
       useDigest: false
       pullPolicy: "IfNotPresent"
     # -- Specifies the resources for the hubble-relay pods
@@ -2039,8 +2045,8 @@ hubble:
         override: ~
         repository: "quay.io/cilium/hubble-ui-backend"
         tag: "v0.13.6"
-        digest: "sha256:83b3fc763f3d49948c306bf49b08277383e195904b9ca5c0c0022b2112628787"
-        useDigest: true
+        digest:
+        useDigest: false
         pullPolicy: "IfNotPresent"
       # -- Hubble-ui backend security context.
       securityContext:
@@ -2072,8 +2078,8 @@ hubble:
         override: ~
         repository: "quay.io/cilium/hubble-ui"
         tag: "v0.13.6"
-        digest: "sha256:049a80a03585c043d0c3121bdc518c72b0fd42bae07e4bcce0fdb8f1e88041d0"
-        useDigest: true
+        digest:
+        useDigest: false
         pullPolicy: "IfNotPresent"
       # -- Hubble-ui frontend security context.
       securityContext:
@@ -2287,7 +2293,7 @@ installNoConntrackIptablesRules: false
 ipam:
   # -- Configure IP Address Management mode.
   # ref: https://docs.cilium.io/en/stable/network/concepts/ipam/
-  mode: "kubernetes"
+  mode: "cluster-pool"
   # -- Maximum rate at which the CiliumNode custom resource is updated.
   ciliumNodeUpdateRate: "15s"
   # -- Pre-allocation settings for IPAM in Multi-Pool mode
@@ -2431,7 +2437,7 @@ readinessProbe:
 # @schema@
 # type: [string, boolean]
 # @schema@
-kubeProxyReplacement: true
+kubeProxyReplacement: "false"
 # -- healthz server bind address for the kube-proxy replacement.
 # To enable set the value to '0.0.0.0:10256' for all ipv4
 # addresses and this '[::]:10256' for all ipv6 addresses.
@@ -2830,8 +2836,8 @@ envoy:
     repository: "quay.io/cilium/cilium-envoy"
     tag: "v1.39.5-1792733054-8c73b2816bc8239e27f1fd53b271884688137459"
     pullPolicy: "IfNotPresent"
-    digest: "sha256:547ab45f6092f681d9f54f3be9fa8fb1e705c9c5dc2df388efe3a52aa6965629"
-    useDigest: true
+    digest:
+    useDigest: false
   # -- Init containers added to the cilium Envoy DaemonSet.
   initContainers: []
   # -- Additional containers added to the cilium Envoy DaemonSet.
@@ -3482,8 +3488,8 @@ nodeinit:
     override: ~
     repository: "quay.io/cilium/startup-script"
     tag: "1782916218-36ae25f"
-    digest: "sha256:f99e2beda7324e93ba04d6240d9626a6b9ab023d7d56e3b029d3d9c823ce63ef"
-    useDigest: true
+    digest:
+    useDigest: false
     pullPolicy: "IfNotPresent"
   # -- The priority class to use for the nodeinit pod.
   priorityClassName: ""
@@ -3590,9 +3596,8 @@ preflight:
       repository: "quay.io/cilium/cilium-envoy"
       tag: "v1.39.5-1792733054-8c73b2816bc8239e27f1fd53b271884688137459"
       pullPolicy: "IfNotPresent"
-      digest: "sha256:547ab45f6092f681d9f54f3be9fa8fb1e705c9c5dc2df388efe3a52aa6965629"
-      useDigest: true
-  # -- The priority class to use for the preflight pod.
+      digest:
+      useDigest: false  # -- The priority class to use for the preflight pod.
   priorityClassName: ""
   # -- preflight update strategy
   updateStrategy:
@@ -3859,7 +3864,7 @@ clustermesh:
       repository: "quay.io/cilium/clustermesh-apiserver"
       tag: "v1.20.4"
       # clustermesh-apiserver-digest
-      digest: ""
+      digest:
       useDigest: false
       pullPolicy: "IfNotPresent"
     # -- TCP port for the clustermesh-apiserver health API.
@@ -4286,7 +4291,7 @@ cgroup:
     # If users disable `autoMount`, it's expected that users have mounted
     # cgroup2 filesystem at the specified `cgroup.hostRoot` volume, and then the
     # volume will be mounted inside the cilium agent pod at the same path.
-    enabled: false
+    enabled: true
     # -- Init Container Cgroup Automount resource limits & requests
     resources: {}
     #   limits:
@@ -4296,7 +4301,7 @@ cgroup:
     #     cpu: 100m
     #     memory: 128Mi
   # -- Configure cgroup root where cgroup2 filesystem is mounted on the host (see also: `cgroup.autoMount`)
-  hostRoot: /sys/fs/cgroup
+  hostRoot: /run/cilium/cgroupv2
 # -- Configure sysctl override described in #20072.
 sysctlfix:
   # -- Enable the sysctl override. When enabled, the init container will mount the /proc of the host so that the `sysctlfix` utility can execute.
@@ -4388,8 +4393,8 @@ authentication:
           override: ~
           repository: "docker.io/library/busybox"
           tag: "1.38.0"
-          digest: "sha256:fd7dc98638c8e305f4dc34e979f1c0fdfdcaeb0fbf8fcff77ae834b6da3d7e6e"
-          useDigest: true
+          digest: 
+          useDigest: false
           pullPolicy: "IfNotPresent"
         # SPIRE agent configuration
         agent:
@@ -4403,8 +4408,8 @@ authentication:
             override: ~
             repository: "ghcr.io/spiffe/spire-agent"
             tag: "1.15.5"
-            digest: "sha256:3652c732b0f0d36f4dd78394230a1b1cd0ddcc29548a46c67a996b1a78c14481"
-            useDigest: true
+            digest: 
+            useDigest: false
             pullPolicy: "IfNotPresent"
           # -- SPIRE agent service account
           serviceAccount:
@@ -4458,8 +4463,8 @@ authentication:
             override: ~
             repository: "ghcr.io/spiffe/spire-server"
             tag: "1.15.5"
-            digest: "sha256:584a9c5cc95b9457f5033e7e4488d603fffe5ec48a80c4dba14b05c5e1c2c384"
-            useDigest: true
+            digest:
+            useDigest: false
             pullPolicy: "IfNotPresent"
           # -- SPIRE server service account
           serviceAccount:
@@ -4584,3 +4589,4 @@ standaloneDnsProxy:
     digest: ""
     useDigest: false
     pullPolicy: "IfNotPresent"
+

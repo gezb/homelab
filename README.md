@@ -140,7 +140,7 @@ curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=<VERSION> K3S_TOKEN=<sudo cat
 ### Join Worker Nodes
 
 ```bash
-curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION==<VERSION> \
+curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=<VERSION> \
   K3S_URL=https://LOADBALANCER_IP:6443 \
   K3S_TOKEN=<sudo cat /var/lib/rancher/k3s/server/node-token> \
   sh -s - \
@@ -171,7 +171,7 @@ Update `replicas` to 2
 Now we have the base infrastructure in a good place  we can deploy argocd which will start applying changes from git rather than us applying changes locally
 
 ```bash
-kubectl kustomize --enable-helm gitops/argocd/argocd/ | kubectl apply -f -
+kubectl kustomize --enable-helm gitops/argocd/argocd/ | kubectl create -f -
 ```
 
 ### Kubernetes upgrades

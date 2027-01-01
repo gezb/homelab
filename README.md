@@ -1,8 +1,25 @@
 # Homelab
 
-The cluster runs on a Proxmox cluster, multiple Ubuntu VM's running [K3s](https://k3s.io/) 
+- [Homelab](#homelab)
+  - [Overview](#overview)
+  - [Cluster Deployment steps](#cluster-deployment-steps)
+    - [Create required secrets](#create-required-secrets)
+    - [Deploy the cluster](#deploy-the-cluster)
+    - [Deploy Kube VIP](#deploy-kube-vip)
+      - [Join Further Control Plane Nodes](#join-further-control-plane-nodes)
+    - [Join Worker Nodes](#join-worker-nodes)
+    - [Taint Control Plane nodes](#taint-control-plane-nodes)
+      - [Increase CoreDNS replicas to two](#increase-coredns-replicas-to-two)
+      - [Deploy ArgoCD](#deploy-argocd)
+    - [Kubernetes upgrades](#kubernetes-upgrades)
 
-I use [proxmox-csi-plugin](https://github.com/sergelogvinov/proxmox-csi-plugin) to provide block stoage to the cluster and because of this I use [proxmox-cloud-controller-manager](https://github.com/sergelogvinov/proxmox-cloud-controller-manager/) to label the nodes needed for the CSI plugin, because of this the cluster bootstrap is more complex than a normal K3s cluster because I need to disable the built in clould controller and provide a few extra labels.
+## Overview
+
+The cluster runs on a Proxmox cluster, multiple Ubuntu VM's running [K3s](https://k3s.io/)
+
+I use [proxmox-csi-plugin](https://github.com/sergelogvinov/proxmox-csi-plugin) to provide block storage to the cluster and because of this I use [proxmox-cloud-controller-manager](https://github.com/sergelogvinov/proxmox-cloud-controller-manager/) to label the nodes needed for the CSI plugin, because of this the cluster bootstrap is more complex than a normal K3s cluster because I need to disable the built in clould controller and provide a few extra labels.
+
+The cluster is managed using GitOps using [ArgoCD](https://argo-cd.readthedocs.io/en/stable/)
 
 ## Cluster Deployment steps
 
@@ -138,3 +155,27 @@ curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION==<VERSION> \
 ```bash
  kubectl taint node control-plane-1 control-plane-2 control-plane-3  node-role.kubernetes.io/control-plane:NoSchedule
  ```
+
+#### Increase CoreDNS replicas to two
+
+This is done so that is still avaiable when doing node upgrades
+
+```bash
+kubectl edit deployments.apps -n kube-system coredns
+```
+
+Update `replicas` to 2
+
+#### Deploy ArgoCD
+
+Now we have the base infrastructure in a good place  we can deploy argocd which will start applying changes from git rather than us applying changes locally
+
+```bash
+kubectl kustomize --enable-helm gitops/argocd/argocd/ | kubectl apply -f -
+```
+
+### Kubernetes upgrades
+
+I use [System Upgrade Controller](https://github.com/rancher/system-upgrade-controller) for upgrades.  
+
+To trigger a upgrades update `server-plan.yaml` and `agent-plan.yaml` in `/gitops/system-upgrade/system-upgrade-controller/resources`  and set version to the required version of K3s and commit. Argo will sync and the controller wil spawn jobs to upgrade K3s

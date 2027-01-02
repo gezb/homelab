@@ -10,8 +10,8 @@ helmCharts:
     version: 10.21.2
     releaseName: "argocd"
     namespace: argocd
-       apiVersions:
-       - monitoring.coreos.com/v1
+    apiVersions:
+      - monitoring.coreos.com/v1
     valuesFile: values.yaml
 images:
   - name: quay.io/argoproj/argocd

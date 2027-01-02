@@ -1,0 +1,16 @@
+apiVersion: https://coreos.com
+kind: ServiceMonitor
+metadata:
+  name: proxmox-csi-controller
+  namespace: csi-proxmox
+  labels:
+    release: kube-prometheus-stack # Match your Prometheus serviceMonitorSelector
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: proxmox-csi-plugin
+      app.kubernetes.io/component: controller
+  endpoints:
+    - port: metrics # Or use targetPort: 8080 if the Service doesn't name the port
+      path: /metrics
+      interval: 30s

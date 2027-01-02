@@ -330,7 +330,7 @@ serviceMonitor:
   # - failIfMissing
   # - alwaysRender
   # @schema
-  renderMode: skipIfMissing   # @schema enum: [skipIfMissing, failIfMissing, alwaysRender]
+  renderMode: failIfMissing   # @schema enum: [skipIfMissing, failIfMissing, alwaysRender]
 
   # -- namespace where you want to install ServiceMonitors
   namespace: ""

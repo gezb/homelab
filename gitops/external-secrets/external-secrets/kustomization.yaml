@@ -9,8 +9,9 @@ helmCharts:
     version: 2.15.0
     releaseName: external-secrets
     namespace: external-secrets
-       apiVersions:
-       - monitoring.coreos.com/v1
+    apiVersions:
+      - monitoring.coreos.com/v1
+      - monitoring.coreos.com/v1/ServiceMonitor
     valuesFile: values.yaml
     includeCRDs: true
 images:

@@ -8,6 +8,7 @@ helmCharts:
     namespace: kube-system
     apiVersions:
       - monitoring.coreos.com/v1
+      - monitoring.coreos.com/v1/PodMonitor
     valuesFile: values.yaml
     includeCRDs: true
 images:

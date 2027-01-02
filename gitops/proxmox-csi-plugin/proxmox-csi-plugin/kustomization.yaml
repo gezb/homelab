@@ -3,7 +3,7 @@ kind: Kustomization
 resources:
   - resources/namespace.yaml
   - resources/csi-homelab-seceret.yaml
-  - resources/servicemonitor.yaml
+  - resources/podmonitor.yaml
 helmCharts:
   - name: proxmox-csi-plugin
     repo: oci://ghcr.io/sergelogvinov/charts

@@ -1,10 +1,8 @@
-apiVersion: https://coreos.com
+apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: proxmox-csi-controller
   namespace: csi-proxmox
-  labels:
-    release: kube-prometheus-stack # Match your Prometheus serviceMonitorSelector
 spec:
   selector:
     matchLabels:

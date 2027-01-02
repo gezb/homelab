@@ -6,8 +6,8 @@ helmCharts:
     version: 0.11.2
     releaseName: kube-vip
     namespace: kube-system
-    #apiVersions:
-    #- monitoring.coreos.com/v1
+    apiVersions:
+      - monitoring.coreos.com/v1
     valuesFile: values.yaml
     includeCRDs: true
 images:

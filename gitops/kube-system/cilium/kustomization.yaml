@@ -6,8 +6,8 @@ helmCharts:
     version: 1.20.4
     releaseName: cilium
     namespace: kube-system
-    #apiVersions:
-    #- monitoring.coreos.com/v1
+    apiVersions:
+      - monitoring.coreos.com/v1
     valuesFile: values.yaml
     includeCRDs: true
 images:
